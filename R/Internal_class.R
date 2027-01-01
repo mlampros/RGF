@@ -2,6 +2,19 @@
 #'
 #' @importFrom R6 R6Class
 #' @keywords internal
+# A data.frame is converted to a matrix. The 'reticulate' package converts a data.frame to a python object that the
+# estimators can use only if the 'pandas' python package is installed, otherwise the estimators give an error
+
+df_2matrix <- function(x) {
+
+    if (is.data.frame(x)) {
+        x <- as.matrix(x)
+    }
+
+    return(x)
+}
+
+
 Internal_class <- R6::R6Class(
     "Internal_class",
     lock_objects = FALSE,
@@ -10,20 +23,20 @@ Internal_class <- R6::R6Class(
         # 'fit' function
         #----------------
         fit = function(x, y, sample_weight = NULL) {
-            private$rgf_init$fit(x, y, sample_weight)
+            private$rgf_init$fit(df_2matrix(x), y, sample_weight)
             return(invisible(NULL))
         },
 
         # 'predict' function
         #--------------------
         predict = function(x) {
-            return(private$rgf_init$predict(x))
+            return(private$rgf_init$predict(df_2matrix(x)))
         },
 
         # 'predict' function [ probabilities ]
         #--------------------
         predict_proba = function(x) {
-            return(private$rgf_init$predict_proba(x))
+            return(private$rgf_init$predict_proba(df_2matrix(x)))
         },
 
         # 'cleanup' function
@@ -42,7 +55,7 @@ Internal_class <- R6::R6Class(
         # score function
         #---------------
         score = function(x, y, sample_weight = NULL) {
-            return(private$rgf_init$score(x, y, sample_weight))
+            return(private$rgf_init$score(df_2matrix(x), y, sample_weight))
         },
 
         # feature importance

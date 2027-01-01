@@ -1,7 +1,7 @@
 #' A Fast Regularized Greedy Forest classifier
 #'
 #'
-#' @param x an R matrix (object) or a Python sparse matrix (object) of shape c(n_samples, n_features). The training input samples. The sparse matrix should be a Python sparse matrix. The helper functions \emph{mat_2scipy_sparse} and \emph{TO_scipy_sparse} allow the user to convert an R dense or sparse matrix to a scipy sparse matrix.
+#' @param x an R matrix (object), a data.frame (it is converted to a matrix) or a Python sparse matrix (object) of shape c(n_samples, n_features). The training input samples. The sparse matrix should be a Python sparse matrix. The helper functions \emph{mat_2scipy_sparse} and \emph{TO_scipy_sparse} allow the user to convert an R dense or sparse matrix to a scipy sparse matrix.
 #' @param y a vector of shape c(n_samples). The target values (real numbers in regression).
 #' @param n_estimators an integer. The number of trees in the forest (Original name: forest.ntrees.)
 #' @param max_depth an integer. Maximum tree depth (Original name: dtree.max_level.)
@@ -25,6 +25,8 @@
 #' @details
 #'
 #' the \emph{fit} function builds a classifier from the training set (x, y).
+#'
+#' the \emph{x} parameter of the \emph{fit}, \emph{predict}, \emph{predict_proba} and \emph{score} functions can be also a data.frame, which is converted to a matrix.
 #'
 #' the \emph{predict} function predicts the class for x.
 #'
@@ -51,7 +53,7 @@
 #'                                     min_child_weight = 5.0, data_l2 = 2.0,
 #'                                     sparse_max_features = 80000,
 #'                                     sparse_min_occurences = 5,
-#'                                     calc_prob="sigmoid", n_jobs = 1,
+#'                                     calc_prob = "sigmoid", n_jobs = 1,
 #'                                     verbose = 0)}}{}
 #'
 #'  \item{\code{--------------}}{}
@@ -89,27 +91,29 @@
 #' #                                      min_child_weight = 5.0, data_l2 = 2.0,
 #' #                                      sparse_max_features = 80000,
 #' #                                      sparse_min_occurences = 5,
-#' #                                      calc_prob="sigmoid", n_jobs = 1,
+#' #                                      calc_prob = "sigmoid", n_jobs = 1,
 #' #                                      verbose = 0)
 #' @examples
 #'
 #' try({
-#'     if (reticulate::py_available() && reticulate::py_module_available("rgf.sklearn")) {
+#'     if (reticulate::py_available(initialize = FALSE)) {
+#'         if (reticulate::py_module_available("rgf.sklearn")) {
 #'
-#'         library(RGF)
+#'             library(RGF)
 #'
-#'         set.seed(1)
-#'         x = matrix(runif(100000), nrow = 100, ncol = 1000)
+#'             set.seed(1)
+#'             x = matrix(runif(100000), nrow = 100, ncol = 1000)
 #'
-#'         y = sample(1:2, 100, replace = TRUE)
+#'             y = sample(1:2, 100, replace = TRUE)
 #'
-#'         fast_RGF_class = FastRGF_Classifier$new(max_leaf = 50)
+#'             fast_RGF_class = FastRGF_Classifier$new(max_leaf = 50)
 #'
-#'         fast_RGF_class$fit(x, y)
+#'             fast_RGF_class$fit(x, y)
 #'
-#'         preds = fast_RGF_class$predict_proba(x)
+#'             preds = fast_RGF_class$predict_proba(x)
+#'         }
 #'     }
-#' }, silent=TRUE)
+#' }, silent = TRUE)
 
 FastRGF_Classifier <- R6::R6Class(
     "FastRGF_Classifier",

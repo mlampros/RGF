@@ -1,7 +1,7 @@
 #' Regularized Greedy Forest classifier
 #'
 #'
-#' @param x an R matrix (object) or a Python sparse matrix (object) of shape c(n_samples, n_features). The training input samples. The sparse matrix should be a Python sparse matrix. The helper functions \emph{mat_2scipy_sparse} and \emph{TO_scipy_sparse} allow the user to convert an R dense or sparse matrix to a scipy sparse matrix.
+#' @param x an R matrix (object), a data.frame (it is converted to a matrix) or a Python sparse matrix (object) of shape c(n_samples, n_features). The training input samples. The sparse matrix should be a Python sparse matrix. The helper functions \emph{mat_2scipy_sparse} and \emph{TO_scipy_sparse} allow the user to convert an R dense or sparse matrix to a scipy sparse matrix.
 #' @param y a vector of shape c(n_samples). The target values (class labels in classification).
 #' @param sample_weight a vector of shape c(n_samples) or NULL. Individual weights for each sample.
 #' @param max_leaf an integer. Training will be terminated when the number of leaf nodes in the forest reaches this value.
@@ -28,6 +28,8 @@
 #'
 #' the \emph{fit} function builds a classifier from the training set (x, y).
 #'
+#' the \emph{x} parameter of the \emph{fit}, \emph{predict}, \emph{predict_proba} and \emph{score} functions can be also a data.frame, which is converted to a matrix.
+#'
 #' the \emph{predict} function predicts the class for x.
 #'
 #' the \emph{predict_proba} function predicts class probabilities for x.
@@ -40,7 +42,7 @@
 #'
 #' the \emph{feature_importances} function returns the feature importances for the data.
 #'
-#' the \emph{dump_model} function currently prints information about the fitted model in the console
+#' the \emph{dump_model} function returns a function, which prints information about the fitted model in the console when it is called, for instance \emph{init_model$dump_model()()}
 #'
 #' the \emph{save_model} function saves a model to a file from which training can do warm-start in the future.
 #'
@@ -110,22 +112,24 @@
 #' @examples
 #'
 #' try({
-#'     if (reticulate::py_available() && reticulate::py_module_available("rgf.sklearn")) {
+#'     if (reticulate::py_available(initialize = FALSE)) {
+#'         if (reticulate::py_module_available("rgf.sklearn")) {
 #'
-#'         library(RGF)
+#'             library(RGF)
 #'
-#'         set.seed(1)
-#'         x = matrix(runif(1000), nrow = 100, ncol = 10)
+#'             set.seed(1)
+#'             x = matrix(runif(1000), nrow = 100, ncol = 10)
 #'
-#'         y = sample(1:2, 100, replace = TRUE)
+#'             y = sample(1:2, 100, replace = TRUE)
 #'
-#'         RGF_class = RGF_Classifier$new(max_leaf = 50)
+#'             RGF_class = RGF_Classifier$new(max_leaf = 50)
 #'
-#'         RGF_class$fit(x, y)
+#'             RGF_class$fit(x, y)
 #'
-#'         preds = RGF_class$predict_proba(x)
+#'             preds = RGF_class$predict_proba(x)
+#'         }
 #'     }
-#' }, silent=TRUE)
+#' }, silent = TRUE)
 
 RGF_Classifier <- R6::R6Class(
     "RGF_Classifier",

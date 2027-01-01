@@ -411,10 +411,11 @@ For the high-dimensional data (can be downloaded from the following [GitHub repo
 
 ```{r, eval = F, echo = T}
 
-# download the data from the following GitHub repository (tested on a Linux OS)
+# download the data from the following GitHub repository (the file is approx. 13 MB)
 
-system("wget 
-       https://raw.githubusercontent.com/mlampros/DataSets/master/africa_soil_train_data.zip")
+download.file(url = paste0("https://media.githubusercontent.com/media/mlampros/",
+                           "DataSets/master/africa_soil_train_data.zip"),
+              destfile = "africa_soil_train_data.zip", mode = "wb")
 
 
 # load the data in the R session

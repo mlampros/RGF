@@ -1,0 +1,5 @@
+url: https://mlampros.github.io/RGF/
+
+template:
+  bootstrap: 5
+  bootswatch: cerulean

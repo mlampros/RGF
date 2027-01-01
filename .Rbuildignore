@@ -1,4 +1,9 @@
-^\.travis\.yml$
+^.*\.Rproj$
+^\.Rproj\.user$
 ^\.ccache$
 ^\.github$
-^tic\.R$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^CLAUDE\.md$
+^\.claude$

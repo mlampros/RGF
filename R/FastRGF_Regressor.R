@@ -1,7 +1,7 @@
 #' A Fast Regularized Greedy Forest regressor
 #'
 #'
-#' @param x an R matrix (object) or a Python sparse matrix (object) of shape c(n_samples, n_features). The training input samples. The sparse matrix should be a Python sparse matrix. The helper functions \emph{mat_2scipy_sparse} and \emph{TO_scipy_sparse} allow the user to convert an R dense or sparse matrix to a scipy sparse matrix.
+#' @param x an R matrix (object), a data.frame (it is converted to a matrix) or a Python sparse matrix (object) of shape c(n_samples, n_features). The training input samples. The sparse matrix should be a Python sparse matrix. The helper functions \emph{mat_2scipy_sparse} and \emph{TO_scipy_sparse} allow the user to convert an R dense or sparse matrix to a scipy sparse matrix.
 #' @param y a vector of shape c(n_samples). The target values (real numbers in regression).
 #' @param n_estimators an integer. The number of trees in the forest (Original name: forest.ntrees.)
 #' @param max_depth an integer. Maximum tree depth (Original name: dtree.max_level.)
@@ -23,6 +23,8 @@
 #' @details
 #'
 #' the \emph{fit} function builds a regressor from the training set (x, y).
+#'
+#' the \emph{x} parameter of the \emph{fit}, \emph{predict} and \emph{score} functions can be also a data.frame, which is converted to a matrix.
 #'
 #' the \emph{predict} function predicts the regression target for x.
 #'
@@ -84,22 +86,24 @@
 #' @examples
 #'
 #' try({
-#'     if (reticulate::py_available() && reticulate::py_module_available("rgf.sklearn")) {
+#'     if (reticulate::py_available(initialize = FALSE)) {
+#'         if (reticulate::py_module_available("rgf.sklearn")) {
 #'
-#'         library(RGF)
+#'             library(RGF)
 #'
-#'         set.seed(1)
-#'         x = matrix(runif(100000), nrow = 100, ncol = 1000)
+#'             set.seed(1)
+#'             x = matrix(runif(100000), nrow = 100, ncol = 1000)
 #'
-#'         y = runif(100)
+#'             y = runif(100)
 #'
-#'         fast_RGF_regr = FastRGF_Regressor$new(max_leaf = 50)
+#'             fast_RGF_regr = FastRGF_Regressor$new(max_leaf = 50)
 #'
-#'         fast_RGF_regr$fit(x, y)
+#'             fast_RGF_regr$fit(x, y)
 #'
-#'         preds = fast_RGF_regr$predict(x)
+#'             preds = fast_RGF_regr$predict(x)
+#'         }
 #'     }
-#' }, silent=TRUE)
+#' }, silent = TRUE)
 
 FastRGF_Regressor <- R6::R6Class(
     "FastRGF_Regressor",

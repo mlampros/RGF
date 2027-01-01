@@ -20,21 +20,23 @@ This function allows the user to convert an R matrix to a scipy sparse matrix. T
 \examples{
 
 try({
-    if (reticulate::py_available() && reticulate::py_module_available("scipy")) {
+    if (reticulate::py_available(initialize = FALSE)) {
+        if (reticulate::py_module_available("scipy")) {
 
-        library(RGF)
+            library(RGF)
 
-        set.seed(1)
+            set.seed(1)
 
-        x = matrix(runif(1000), nrow = 100, ncol = 10)
+            x = matrix(runif(1000), nrow = 100, ncol = 10)
 
-        res = mat_2scipy_sparse(x)
+            res = mat_2scipy_sparse(x)
 
-        print(dim(x))
+            print(dim(x))
 
-        print(res$shape)
+            print(res$shape)
+        }
     }
-}, silent=TRUE)
+}, silent = TRUE)
 }
 \references{
 https://docs.scipy.org/doc/scipy/reference/sparse.html

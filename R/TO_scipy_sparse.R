@@ -14,54 +14,60 @@
 #' @examples
 #'
 #' try({
-#'     if (reticulate::py_available() && reticulate::py_module_available("scipy")) {
+#'     if (reticulate::py_available(initialize = FALSE)) {
+#'         if (reticulate::py_module_available("scipy")) {
 #'
-#'         if (Sys.info()["sysname"] != 'Darwin') {
+#'             if (Sys.info()["sysname"] != 'Darwin') {
 #'
-#'             library(RGF)
-#'
-#'
-#'             # 'dgCMatrix' sparse matrix
-#'             #--------------------------
-#'
-#'             data = c(1, 0, 2, 0, 0, 3, 4, 5, 6)
-#'
-#'             dgcM = Matrix::Matrix(
-#'                 data = data
-#'                 , nrow = 3
-#'                 , ncol = 3
-#'                 , byrow = TRUE
-#'                 , sparse = TRUE
-#'             )
-#'
-#'             print(dim(dgcM))
-#'
-#'             res = TO_scipy_sparse(dgcM)
-#'
-#'             print(res$shape)
+#'                 library(RGF)
 #'
 #'
-#'             # 'dgRMatrix' sparse matrix
-#'             #--------------------------
+#'                 # 'dgCMatrix' sparse matrix
+#'                 #--------------------------
 #'
-#'             dgrM = as(dgcM, "RsparseMatrix")
+#'                 data = c(1, 0, 2, 0, 0, 3, 4, 5, 6)
 #'
-#'             print(dim(dgrM))
+#'                 dgcM = Matrix::Matrix(
+#'                     data = data
+#'                     , nrow = 3
+#'                     , ncol = 3
+#'                     , byrow = TRUE
+#'                     , sparse = TRUE
+#'                 )
 #'
-#'             res_dgr = TO_scipy_sparse(dgrM)
+#'                 print(dim(dgcM))
 #'
-#'             print(res_dgr$shape)
+#'                 res = TO_scipy_sparse(dgcM)
+#'
+#'                 print(res$shape)
+#'
+#'
+#'                 # 'dgRMatrix' sparse matrix
+#'                 #--------------------------
+#'
+#'                 dgrM = as(dgcM, "RsparseMatrix")
+#'
+#'                 print(dim(dgrM))
+#'
+#'                 res_dgr = TO_scipy_sparse(dgrM)
+#'
+#'                 print(res_dgr$shape)
+#'             }
 #'         }
 #'     }
-#' }, silent=TRUE)
+#' }, silent = TRUE)
+
 TO_scipy_sparse = function(R_sparse_matrix) {
+
+    # 'as.array' is required for the slots of the sparse matrix because a vector of length 1 (for instance a
+    # sparse matrix with a single non-zero value) is converted to a python scalar and not to a python array
 
     if (inherits(R_sparse_matrix, "dgCMatrix")) {
         py_obj <- SCP$sparse$csc_matrix(
             reticulate::tuple(
-                R_sparse_matrix@x
-                , R_sparse_matrix@i
-                , R_sparse_matrix@p
+                as.array(R_sparse_matrix@x)
+                , as.array(R_sparse_matrix@i)
+                , as.array(R_sparse_matrix@p)
             )
             , shape = reticulate::tuple(
                 R_sparse_matrix@Dim[1]
@@ -74,9 +80,9 @@ TO_scipy_sparse = function(R_sparse_matrix) {
 
         py_obj <- SCP$sparse$csr_matrix(
             reticulate::tuple(
-                R_sparse_matrix@x
-                , R_sparse_matrix@j
-                , R_sparse_matrix@p
+                as.array(R_sparse_matrix@x)
+                , as.array(R_sparse_matrix@j)
+                , as.array(R_sparse_matrix@p)
             )
             , shape = reticulate::tuple(
                 R_sparse_matrix@Dim[1]

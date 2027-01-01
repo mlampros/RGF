@@ -8,56 +8,53 @@ RGF_mod <- NULL; RGF_utils <- NULL; SCP <- NULL;
 
 .onLoad <- function(libname, pkgname) {
 
-  #---------------------------------------------------------------------------  keep these lines for debugging
-  # print(reticulate::py_discover_config())               # it throws an error
-  #
-  # see the following issues / references:
-  #  - https://github.com/rstudio/reticulate/issues/394
-  #  - https://github.com/rstudio/reticulate/issues/292#issuecomment-399208184
-  #  - https://github.com/rstudio/reticulate/issues/568#issuecomment-517926879
-  #  - https://rdrr.io/github/kojikoji/ptcomp/src/R/zzz.R
-  #  - http://r-pkgs.had.co.nz/r.html                       # usage of .onLoad
-  #
-  # available conda environments:
-  # print(reticulate::conda_list(conda = "auto"))
-  #               name                                                  python
-  # 1  Miniconda36-x64                         C:\\Miniconda36-x64\\python.exe
-  # 2 test-environment C:\\Miniconda36-x64\\envs\\test-environment\\python.exe
-  # force reticulate to use the desired conda environment:
-  # reticulate::use_condaenv('test-environment', required = TRUE)
-  #---------------------------------------------------------------------------
+  # the python packages that 'reticulate' installs in a temporary environment, if the user has not selected a python configuration
+  reticulate::py_require(c("rgf_python", "scikit-learn", "scipy", "numpy"))
 
-  try({                                                                                # I added this try() function in version 1.0.7 because I received a similar warning as mentioned in: [ https://github.com/rstudio/reticulate/issues/730 ] and [ https://github.com/rstudio/reticulate/issues/814 ]
+  # delay load the modules ( python is not started when the package is loaded, but the first time that a module is accessed via $ )
+  RGF_mod <<- reticulate::import("rgf.sklearn", delay_load = TRUE)
 
-    if (reticulate::py_available(initialize = TRUE)) {
+  RGF_utils <<- reticulate::import("rgf.utils", delay_load = TRUE)
 
-      if (reticulate::py_module_available("rgf.sklearn")) {
+  SCP <<- reticulate::import("scipy", delay_load = TRUE, convert = FALSE)
 
-        RGF_mod <<- reticulate::import("rgf.sklearn", delay_load = TRUE)
+  # stop the worker processes of the 'joblib' python package at the end of the R session ( see the 'stop_python_workers' function )
+  reg.finalizer(parent.env(environment()), function(e) stop_python_workers(), onexit = TRUE)
+}
+
+
+# The estimators use the 'joblib' python package if the 'n_jobs' parameter is not equal to 1. The worker processes that
+# 'joblib' starts are not stopped when the R session ends: they stay alive for up to 5 minutes (a command that waits for
+# the output of the R session, for instance a pipe in a terminal, waits as long) and python prints warnings about leaked
+# 'semlock' objects. This function stops these worker processes. It does nothing if python was not started, or if 'joblib'
+# did not start worker processes
+
+stop_python_workers <- function() {
+
+  try({
+
+    if (reticulate::py_available(initialize = FALSE)) {
+
+      module_name <- "joblib.externals.loky.reusable_executor"
+
+      loaded_modules <- reticulate::import("sys", convert = FALSE)$modules
+
+      if (reticulate::py_to_r(loaded_modules$`__contains__`(module_name))) {
+
+        executor <- reticulate::py_get_attr(reticulate::import(module_name), "_executor", silent = TRUE)
+
+        if (!is.null(executor) && !inherits(executor, "python.builtin.NoneType")) {
+
+          if (reticulate::py_has_attr(executor, "terminate")) {
+            executor$terminate(kill_workers = TRUE)                    # the 'joblib' executor: stops the workers and removes the temporary folders
+          }
+          else {
+            executor$shutdown(wait = TRUE, kill_workers = TRUE)
+          }
+        }
       }
-      # else {
-      #   packageStartupMessage("The 'rgf.sklearn' module is not available!")          # keep these lines for debugging
-      # }
-
-      if (reticulate::py_module_available("rgf.utils")) {
-
-        RGF_utils <<- reticulate::import("rgf.utils", delay_load = TRUE)
-      }
-      # else {
-      #   packageStartupMessage("The 'rgf.utils' module is not available!")            # keep these lines for debugging
-      # }
-
-      if (reticulate::py_module_available("scipy")) {
-
-        SCP <<- reticulate::import("scipy", delay_load = TRUE, convert = FALSE)
-      }
-      # else {
-      #   packageStartupMessage("The 'scipy' package is not available!")                # keep these lines for debugging
-      # }
     }
-    # else {
-    #   packageStartupMessage("Python is not available!")                              # keep these lines for debugging
-    # }
+  }, silent = TRUE)
 
-  }, silent=TRUE)
+  invisible(NULL)
 }

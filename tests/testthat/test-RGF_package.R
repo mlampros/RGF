@@ -1,72 +1,10 @@
 context('rgf R-package tests')
 
-#========================================================================================
-# helper function to skip tests if we don't have the 'foo' module  [  https://github.com/rstudio/reticulate ]
-
-skip_test_if_no_module <- function(MODULE) {                                              # MODULE is of type character string ( length(MODULE) >= 1 )
-
-  try({
-    if (length(MODULE) == 1) {
-
-      module_exists <- reticulate::py_module_available(MODULE)}
-
-    else {
-
-      module_exists <- sum(as.vector(sapply(MODULE, function(x) reticulate::py_module_available(x)))) == length(MODULE)
-    }
-  }, silent=TRUE)
-
-  if (!module_exists) {
-
-    testthat::skip(paste0(MODULE, " is not available for testthat-testing"))
-  }
-}
-
-#===========================================================================================
-# Input data
-
-# data [ regression and (multiclass-) classification RGF_Regressor, RGF_Classifier ]
-#-----------------------------------------------------------------------------------
-
-set.seed(1)
-x_rgf = matrix(runif(1000), nrow = 100, ncol = 10)
+# ............................................................................................................ I have to disable the tests on CRAN due to the fact that I don't know beforehand which Python version it uses and I receive errors
+# # don't run tests on CRAN [ see: https://github.com/rstudio/reticulate/issues/715#issuecomment-700821462 ]
+#............................................................................................................
 
 
-# data [ regression and (multiclass-) classification FastRGF_Regressor, FastRGF_Classifier ]
-#-------------------------------------------------------------------------------------------
-
-set.seed(2)
-x_FASTrgf = matrix(runif(100000), nrow = 100, ncol = 1000)           # high dimensionality for 'FastRGF'    (however more observations are needed so that it works properly)
-
-
-# response regression
-#--------------------
-
-set.seed(3)
-y_reg = runif(100)
-
-
-# response "binary" classification
-#---------------------------------
-
-set.seed(4)
-y_BINclass = sample(1:2, 100, replace = T)
-
-
-# response "multiclass" classification
-#-------------------------------------
-
-set.seed(5)
-y_MULTIclass = sample(1:5, 100, replace = T)
-
-
-# weights for the fit function
-#------------------------------
-
-set.seed(6)
-W = runif(100)
-
-#===========================================================================================
 # Tests for 'RGF_Regressor' & 'RGF_Classifier'
 
 # tests for 'RGF_Regressor'
@@ -74,7 +12,10 @@ W = runif(100)
 
 testthat::test_that("the methods of the 'RGF_Regressor' class return the correct output", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("rgf.sklearn")
+  skip_test_if_no_executable("RGF")
 
   init_regr = RGF_Regressor$new(max_leaf = 50, sl2 = 0.1, n_iter = 10)
 
@@ -102,7 +43,10 @@ testthat::test_that("the methods of the 'RGF_Regressor' class return the correct
 
 testthat::test_that("the methods of the 'RGF_Classifier' class return the correct output (binary classification)", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("rgf.sklearn")
+  skip_test_if_no_executable("RGF")
 
   init_class = RGF_Classifier$new(max_leaf = 50, sl2 = 0.1, n_iter = 10)
 
@@ -129,7 +73,10 @@ testthat::test_that("the methods of the 'RGF_Classifier' class return the correc
 
 testthat::test_that("the methods of the 'RGF_Classifier' class return the correct output (multiclass classification)", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("rgf.sklearn")
+  skip_test_if_no_executable("RGF")
 
   init_class = RGF_Classifier$new(max_leaf = 50, sl2 = 0.1, n_iter = 10)
 
@@ -161,7 +108,10 @@ testthat::test_that("the methods of the 'RGF_Classifier' class return the correc
 
 testthat::test_that("the methods of the 'FastRGF_Regressor' class return the correct output", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("rgf.sklearn")
+  skip_test_if_no_executable("FastRGF")
 
   init_regr = FastRGF_Regressor$new(n_estimators = 50, max_bin = 65000)
 
@@ -194,7 +144,10 @@ testthat::test_that("the methods of the 'FastRGF_Regressor' class return the cor
 
 testthat::test_that("the methods of the 'FastRGF_Classifier' class return the correct output (binary classification)", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("rgf.sklearn")
+  skip_test_if_no_executable("FastRGF")
 
   init_class = FastRGF_Classifier$new(n_estimators = 50, max_bin = 65000)
 
@@ -222,7 +175,10 @@ testthat::test_that("the methods of the 'FastRGF_Classifier' class return the co
 
 testthat::test_that("the methods of the 'FastRGF_Classifier' class return the correct output (multiclass classification)", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("rgf.sklearn")
+  skip_test_if_no_executable("FastRGF")
 
   init_class = FastRGF_Classifier$new(n_estimators = 50, max_bin = 65000)
 
@@ -256,6 +212,8 @@ testthat::test_that("the methods of the 'FastRGF_Classifier' class return the co
 
 testthat::test_that("the 'mat_2scipy_sparse' returns an error in case that the data is not inheriting matrix class", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("scipy")
 
   x_rgf_invalid = as.data.frame(x_rgf)
@@ -266,6 +224,8 @@ testthat::test_that("the 'mat_2scipy_sparse' returns an error in case that the d
 
 testthat::test_that("the 'mat_2scipy_sparse' returns an error in case that the 'format' parameter is invalid", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("scipy")
 
   testthat::expect_error( mat_2scipy_sparse(x_rgf, format = 'invalid') )
@@ -274,25 +234,29 @@ testthat::test_that("the 'mat_2scipy_sparse' returns an error in case that the '
 
 testthat::test_that("the 'mat_2scipy_sparse' returns a scipy CSR sparse matrix", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("scipy")
 
   res = mat_2scipy_sparse(x_rgf, format = 'sparse_row_matrix')
 
   same_dims = sum(unlist(reticulate::py_to_r(res$shape)) == dim(x_rgf)) == 2         # sparse matrix has same dimensions as input dense matrix
 
-  testthat::expect_true( same_dims && inherits(res, "scipy.sparse.csr.csr_matrix")  )
+  testthat::expect_true( same_dims && is_scipy_sparse(res, "csr_matrix")  )
 })
 
 
 testthat::test_that("the 'mat_2scipy_sparse' returns a scipy CSC sparse matrix", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("scipy")
 
   res = mat_2scipy_sparse(x_rgf, format = 'sparse_column_matrix')
 
   same_dims = sum(unlist(reticulate::py_to_r(res$shape)) == dim(x_rgf)) == 2         # sparse matrix has same dimensions as input dense matrix
 
-  testthat::expect_true( same_dims && inherits(res, "scipy.sparse.csc.csc_matrix") )
+  testthat::expect_true( same_dims && is_scipy_sparse(res, "csc_matrix") )
 })
 
 
@@ -309,6 +273,8 @@ if (Sys.info()["sysname"] != 'Darwin') {
 
   testthat::test_that("the 'TO_scipy_sparse' returns an error in case that the input object is not of type 'dgCMatrix' or 'dgRMatrix'", {
 
+    testthat::skip_on_cran()
+    skip_test_if_no_python()
     skip_test_if_no_module("scipy")
 
     mt = matrix(runif(20), nrow = 5, ncol = 4)
@@ -319,6 +285,8 @@ if (Sys.info()["sysname"] != 'Darwin') {
 
   testthat::test_that("the 'TO_scipy_sparse' returns the correct output for dgCMatrix", {
 
+    testthat::skip_on_cran()
+    skip_test_if_no_python()
     skip_test_if_no_module("scipy")
 
     data = c(1, 0, 2, 0, 0, 3, 4, 5, 6)
@@ -333,12 +301,14 @@ if (Sys.info()["sysname"] != 'Darwin') {
 
     validate_dims = sum(dim(dgcM) == unlist(reticulate::py_to_r(res$shape))) == 2      # sparse matrix has same dimensions as input R sparse matrix
 
-    testthat::expect_true( validate_dims && inherits(res, "scipy.sparse.csc.csc_matrix") )
+    testthat::expect_true( validate_dims && is_scipy_sparse(res, "csc_matrix") )
   })
 
 
   testthat::test_that("the 'TO_scipy_sparse' returns the correct output for dgRMatrix", {
 
+    testthat::skip_on_cran()
+    skip_test_if_no_python()
     skip_test_if_no_module("scipy")
 
     data = c(1, 0, 2, 0, 0, 3, 4, 5, 6)
@@ -353,7 +323,41 @@ if (Sys.info()["sysname"] != 'Darwin') {
 
     validate_dims = sum(dim(dgrM) == unlist(reticulate::py_to_r(res$shape))) == 2      # sparse matrix has same dimensions as input R sparse matrix
 
-    testthat::expect_true( validate_dims && inherits(res, "scipy.sparse.csr.csr_matrix") )
+    testthat::expect_true( validate_dims && is_scipy_sparse(res, "csr_matrix") )
+  })
+
+
+  testthat::test_that("the 'TO_scipy_sparse' returns the values of the R sparse matrix, also for a sparse matrix with a single non-zero value", {
+
+    testthat::skip_on_cran()
+    skip_test_if_no_python()
+    skip_test_if_no_module("scipy")
+
+    mt_many = matrix(c(1, 0, 2, 0, 0, 3, 4, 5, 6), nrow = 3, ncol = 3)
+
+    mt_single = matrix(0, nrow = 4, ncol = 3)                    # a single non-zero value
+    mt_single[2, 3] = 5
+
+    mt_one = matrix(7, nrow = 1, ncol = 1)                       # one row and one column
+
+    mt_zeros = matrix(0, nrow = 4, ncol = 3)                     # no non-zero values
+
+    same_values = unlist(lapply(list(mt_many, mt_single, mt_one, mt_zeros), function(mt) {
+
+      unlist(lapply(c("CsparseMatrix", "RsparseMatrix"), function(sparse_class) {
+
+        sparse_mt = as(as(mt, "generalMatrix"), sparse_class)
+
+        res = TO_scipy_sparse(sparse_mt)
+
+        dense = reticulate::py_to_r(res$toarray())
+
+        is_scipy_sparse(res, ifelse(sparse_class == "CsparseMatrix", "csc_matrix", "csr_matrix")) &&
+          all(dim(dense) == dim(mt)) && all(dense == mt)
+      }))
+    }))
+
+    testthat::expect_true( all(same_values) )
   })
 
 
@@ -362,7 +366,10 @@ if (Sys.info()["sysname"] != 'Darwin') {
 
   testthat::test_that("the RGF_Regressor works with sparse (scipy) matrices", {
 
+    testthat::skip_on_cran()
+    skip_test_if_no_python()
     skip_test_if_no_module(c("rgf.sklearn", 'scipy'))
+    skip_test_if_no_executable("RGF")
 
     set.seed(1)
     sap = sapply(1:1000, function(x) sample(c(0.0, runif(1)), 1, replace = FALSE))            # create sparse data
@@ -402,7 +409,10 @@ if (Sys.info()["sysname"] != 'Darwin') {
 
 testthat::test_that("the feature importances of the 'RGF_Regressor' class works as expected", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("rgf.sklearn")
+  skip_test_if_no_executable("RGF")
 
   init_regr = RGF_Regressor$new(max_leaf = 50, sl2 = 0.1, n_iter = 10)
 
@@ -420,7 +430,10 @@ testthat::test_that("the feature importances of the 'RGF_Regressor' class works 
 
 testthat::test_that("the 'dump_model' method returns the correct output (Dumps the forest information to the R session -- works ONLY for RGF and NOT for FastRGF)", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("rgf.sklearn")
+  skip_test_if_no_executable("RGF")
 
   init_class = RGF_Classifier$new(max_leaf = 50, sl2 = 0.1, n_iter = 10)
 
@@ -470,7 +483,10 @@ testthat::test_that("the 'dump_model' method returns the correct output (Dumps t
 
 testthat::test_that("the 'save_model' method returns the correct output -- works ONLY for RGF and NOT for FastRGF", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("rgf.sklearn")
+  skip_test_if_no_executable("RGF")
 
   init_class = RGF_Classifier$new(max_leaf = 50, sl2 = 0.1, n_iter = 10)
 
@@ -484,19 +500,65 @@ testthat::test_that("the 'save_model' method returns the correct output -- works
 
   SIZE_after = file.info(tmp_file)$size                                   # size of the saved model
 
-  binary_file = file(tmp_file, "rb")                                      # connection to binary file
-  raw_binary = readBin(binary_file, character(), n = 10000)               # read first 10.000 characters of the binary file
-  close(binary_file)                                                      # close connection
+  raw_binary = readBin(tmp_file, what = "raw", n = SIZE_after)            # the saved model is a binary file, therefore it is read as bytes (and not as text)
 
-  idx_chars = which(raw_binary != "")                                     # keep non-empty strings
-  raw_binary = raw_binary[idx_chars]
-
-  idx_max_leaf = which(gregexpr('max_leaf_forest', raw_binary) != -1)     # search for 'max_leaf_forest'
-  idx_sl2 = which(gregexpr('reg_sL2', raw_binary) != -1)                  # search for 'reg_sL2'
+  idx_max_leaf = grepRaw('max_leaf_forest', raw_binary, fixed = TRUE)     # search for 'max_leaf_forest'
+  idx_sl2 = grepRaw('reg_sL2', raw_binary, fixed = TRUE)                  # search for 'reg_sL2'
 
   if (file.exists(tmp_file)) file.remove(tmp_file)
 
   testthat::expect_true( is.na(SIZE_begin) && (SIZE_after > 0) && (length(idx_max_leaf) > 0) && (length(idx_sl2) > 0) )
+})
+
+
+#===========================================================================================
+# a data.frame as input
+
+
+testthat::test_that("a data.frame gives the same output as the corresponding matrix", {
+
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
+  skip_test_if_no_module("rgf.sklearn")
+  skip_test_if_no_executable("RGF")
+
+  df_rgf = as.data.frame(x_rgf)
+
+  init_mt = RGF_Classifier$new(max_leaf = 50, sl2 = 0.1, n_iter = 10)
+  init_mt$fit(x = x_rgf, y = y_BINclass, sample_weight = W)
+
+  init_df = RGF_Classifier$new(max_leaf = 50, sl2 = 0.1, n_iter = 10)
+  init_df$fit(x = df_rgf, y = y_BINclass, sample_weight = W)
+
+  testthat::expect_equal( as.vector(init_df$predict(df_rgf)), as.vector(init_mt$predict(x_rgf)) )
+  testthat::expect_equal( init_df$predict_proba(df_rgf), init_mt$predict_proba(x_rgf) )
+  testthat::expect_equal( init_df$score(df_rgf, y_BINclass, W), init_mt$score(x_rgf, y_BINclass, W) )
+})
+
+
+#===========================================================================================
+# more than 1 job ( worker processes of the 'joblib' python package )
+
+
+testthat::test_that("the worker processes of 'joblib' can be stopped and a model can be fitted afterwards", {
+
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
+  skip_test_if_no_module("rgf.sklearn")
+  skip_test_if_no_executable("RGF")
+
+  init_class = RGF_Classifier$new(max_leaf = 50, sl2 = 0.1, n_iter = 10, n_jobs = 2)
+  init_class$fit(x = x_rgf, y = y_MULTIclass)
+  preds_before = init_class$predict(x_rgf)
+
+  testthat::expect_null( RGF:::stop_python_workers() )
+
+  init_class = RGF_Classifier$new(max_leaf = 50, sl2 = 0.1, n_iter = 10, n_jobs = 2)
+  init_class$fit(x = x_rgf, y = y_MULTIclass)
+
+  testthat::expect_equal( as.vector(init_class$predict(x_rgf)), as.vector(preds_before) )
+
+  testthat::expect_null( RGF:::stop_python_workers() )
 })
 
 
@@ -507,12 +569,10 @@ testthat::test_that("the 'save_model' method returns the correct output -- works
 
 testthat::test_that("the 'cleanup' method (ESTIMATOR specific) works as expected for both RGF and FastRGF (checking of the size of the temporary directory before and after the '$fit' method)", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("rgf.sklearn")
-
-  #--------------------------------------------------------------------------------
-  # default directory where the temporary 'rgf' files are saved
-
-  default_dir = file.path(dirname(tempdir()), 'rgf')
+  skip_test_if_no_executable(c("RGF", "FastRGF"))
 
   #--------------------------------------------------------------------------------
   # RGF
@@ -555,12 +615,10 @@ testthat::test_that("the 'cleanup' method (ESTIMATOR specific) works as expected
 
 testthat::test_that("the 'cleanup' method (APPLIES TO ALL ESTIMATORS) works as expected for both RGF and FastRGF (checking of the size of the temporary directory before and after the '$fit' method)", {
 
+  testthat::skip_on_cran()
+  skip_test_if_no_python()
   skip_test_if_no_module("rgf.sklearn")
-
-  #--------------------------------------------------------------------------------
-  # default directory where the temporary 'rgf' files are saved
-
-  default_dir = file.path(dirname(tempdir()), 'rgf')
+  skip_test_if_no_executable(c("RGF", "FastRGF"))
 
   #--------------------------------------------------------------------------------
   # RGF
@@ -591,4 +649,3 @@ testthat::test_that("the 'cleanup' method (APPLIES TO ALL ESTIMATORS) works as e
   testthat::expect_true( init_exists_upd_rgf && (init_num_files_rgf > 0) && (init_num_files_fastrgf > init_num_files_rgf) &&
                             ( init_num_files_rgf > length(lst_files_tmp) && init_num_files_fastrgf > length(lst_files_tmp_end_state) ) )       # normally, both initial and end state must have the same length [ length(lst_files_tmp) == length(lst_files_tmp_end_state) ]
 })
-
