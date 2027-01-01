@@ -1,0 +1,4 @@
+# License
+
+    YEAR: 2018
+    COPYRIGHT HOLDER: Mouselimis Lampros <mouselimislampros@gmail.com>

@@ -1,0 +1,187 @@
+## RGF (Regularized Greedy Forest)
+
+  
+
+The **RGF** package is a wrapper of the [Regularized Greedy Forest
+(RGF)](https://github.com/RGF-team/rgf) *python* package, which also
+includes a [Multi-core implementation
+(FastRGF)](https://github.com/RGF-team/rgf/tree/master/FastRGF). More
+details on the functionality of the RGF package can be found in the
+[blog-post](https://mlampros.github.io/2018/02/14/the_RGF_package/), in
+the [package
+vignette](https://mlampros.github.io/RGF/articles/the_RGF_package.html)
+and in the package Documentation.
+
+  
+
+**UPDATE 01-01-2027**: The R package is developed again in this
+repository (*mlampros/RGF*). Between 17-08-2018 and the end of 2026 it
+was part of the [official RGF
+repository](https://github.com/RGF-team/rgf/tree/master/R-package),
+which holds the *RGF*, *FastRGF* and *rgf_python* source code and the
+versions of the R package up to 1.0.9. Issues of the R package should be
+reported [here](https://github.com/mlampros/RGF/issues).
+
+  
+
+**References:**
+
+[Rie Johnson and Tong Zhang, Learning Nonlinear Functions Using
+Regularized Greedy Forest](https://arxiv.org/abs/1109.0887)
+
+[RGF](https://github.com/RGF-team/rgf/tree/master/RGF)
+
+[FastRGF](https://github.com/RGF-team/rgf/tree/master/FastRGF)
+
+[python-package](https://github.com/RGF-team/rgf/tree/master/python-package)
+
+  
+
+### **System Requirements**
+
+  
+
+- Python (\>= 3.7)
+
+- the [rgf_python](https://pypi.org/project/rgf-python/),
+  *scikit-learn*, *scipy* and *numpy* Python packages
+
+  
+
+All of them are **installed automatically**: if no Python configuration
+is selected, the [reticulate](https://github.com/rstudio/reticulate) R
+package (\>= 1.41.0) creates a temporary Python environment with these
+packages the first time that a function of *RGF* uses Python (an
+internet connection is required the first time).
+
+  
+
+The *rgf_python* package (version 3.12.0) includes the executable files
+of *RGF* and *FastRGF* for **Linux (x86_64)**, **Windows (64-bit,
+x86_64)** and **macOS with an Intel processor** (the macOS files were
+built with g++-11 and need its runtime libraries). For any other system,
+for instance a Mac with an Apple Silicon processor or an ARM version of
+Linux or Windows, *rgf_python* is built from source when it is
+installed. This requires a C++ compiler and *cmake*, and *FastRGF* is
+built only if the installer finds g++ version 5 to 11, see the
+[installation instructions of the
+python-package](https://github.com/RGF-team/rgf/tree/master/python-package#installation).
+
+  
+
+To use your own Python configuration, install the Python packages in it,
+
+  
+
+``` r
+
+
+reticulate::virtualenv_create("r-rgf", packages = c("rgf_python", "scikit-learn", "scipy", "numpy"))
+```
+
+  
+
+and select it **before** the first use of an *RGF* function in a new R
+session,
+
+  
+
+``` r
+
+
+reticulate::use_virtualenv("r-rgf", required = TRUE)
+
+# or, for any other Python installation
+# reticulate::use_python("/path/to/python", required = TRUE)
+
+library(RGF)
+
+# the Python configuration and the modules that are used
+reticulate::py_config()
+```
+
+  
+
+The following lines show if the executable files of *RGF* and *FastRGF*
+can be used in the selected Python configuration,
+
+  
+
+``` r
+
+
+config = reticulate::import("rgf.utils")$Config()
+
+config$RGF_AVAILABLE
+
+config$FASTRGF_AVAILABLE
+```
+
+  
+
+### **Installation of the RGF package**
+
+  
+
+To install the package from CRAN use,
+
+  
+
+``` r
+
+
+install.packages('RGF')
+```
+
+  
+
+and to download the latest version from GitHub use the *install_github*
+function of the *remotes* package,  
+  
+
+``` r
+
+
+remotes::install_github('mlampros/RGF')
+```
+
+  
+Use the following link to report bugs/issues,  
+  
+
+<https://github.com/mlampros/RGF/issues>  
+
+### **Citation:**
+
+If you use the code of this repository in your paper or research please
+cite both **RGF** and the **original articles / software**:
+
+- <https://CRAN.R-project.org/package=RGF/citation.html>
+
+  
+
+# Package index
+
+## All functions
+
+- [`FastRGF_Classifier`](https://mlampros.github.io/RGF/reference/FastRGF_Classifier.md)
+  : A Fast Regularized Greedy Forest classifier
+- [`FastRGF_Regressor`](https://mlampros.github.io/RGF/reference/FastRGF_Regressor.md)
+  : A Fast Regularized Greedy Forest regressor
+- [`RGF_Classifier`](https://mlampros.github.io/RGF/reference/RGF_Classifier.md)
+  : Regularized Greedy Forest classifier
+- [`RGF_Regressor`](https://mlampros.github.io/RGF/reference/RGF_Regressor.md)
+  : Regularized Greedy Forest regressor
+- [`RGF_cleanup_temp_files()`](https://mlampros.github.io/RGF/reference/RGF_cleanup_temp_files.md)
+  : Delete all temporary files of the created RGF estimators
+- [`TO_scipy_sparse()`](https://mlampros.github.io/RGF/reference/TO_scipy_sparse.md)
+  : conversion of an R sparse matrix to a scipy sparse matrix
+- [`mat_2scipy_sparse()`](https://mlampros.github.io/RGF/reference/mat_2scipy_sparse.md)
+  : conversion of an R matrix to a scipy sparse matrix
+
+# Articles
+
+### All vignettes
+
+- [Regularized Greedy Forest in
+  R](https://mlampros.github.io/RGF/articles/the_RGF_package.md):
